@@ -1,6 +1,7 @@
 package io.atipera.task;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
@@ -12,6 +13,7 @@ import static java.util.concurrent.StructuredTaskScope.Joiner;
 import static java.util.concurrent.StructuredTaskScope.Subtask;
 
 @SuppressWarnings("preview")
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class GitHubService {
@@ -20,9 +22,12 @@ public class GitHubService {
     private final ThreadFactory virtualThreadFactory;
 
     public List<RepoResponse> fetchReposByUsername(String username) {
+        log.info("Fetching repositories for user: {}", username);
         List<GitHubRepo> gitHubRepos = fetchNonForkGitHubRepos(username);
         try (StructuredTaskScope<Object, Void> scope = createTaskScope()) {
-            return buildRepos(username, gitHubRepos, scope);
+            List<RepoResponse> repos = buildRepos(username, gitHubRepos, scope);
+            log.info("Successfully fetched and built {} repositories for user: {}", repos.size(), username);
+            return repos;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw ApiException.internalServer("Failed to fetch GitHub repositories", e);

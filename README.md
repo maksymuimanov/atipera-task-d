@@ -11,7 +11,7 @@ Ta aplikacja służy jako proxy do API GitHub, umożliwiając pobieranie publicz
 
 ## Architektura
 Aplikacja została zaprojektowana w modelu Controller-Service-Client (zgodnie z wymaganiami zadania).
-Wszystkie klasy znajdują się w pakiecie `io.maksymuimanov.atiperataskd`.
+Wszystkie klasy znajdują się w pakiecie `io.atipera.task`.
 
 ### Kluczowe cechy:
 - Wykorzystanie `StructuredTaskScope` (Java Structured Concurrency) do równoległego pobierania danych o gałęziach dla wielu repozytoriów, co znacząco poprawia wydajność.
@@ -21,7 +21,7 @@ Wszystkie klasy znajdują się w pakiecie `io.maksymuimanov.atiperataskd`.
 ## Endpointy
 
 ### Pobieranie repozytoriów użytkownika
-`GET /api/repositories/{username}`
+`GET /api/v1/repos/{username}`
 
 **Nagłówek:** `Accept: application/json`
 
@@ -58,6 +58,12 @@ Aplikacja wymaga Java 26 z włączonymi funkcjami preview.
 ```
 
 ### Uruchomienie aplikacji
+Za pomocą skryptu:
+```bash
+./start.sh
+```
+
+Za pomocą Gradle:
 ```bash
 ./gradlew bootRun
 ```
