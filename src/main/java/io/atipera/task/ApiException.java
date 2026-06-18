@@ -9,15 +9,15 @@ import org.springframework.http.HttpStatus;
 public class ApiException extends RuntimeException {
     private final HttpStatus status;
 
-    public static ApiException notFound(String message, Throwable cause) {
+    public static ApiException notFound(final String message, final Throwable cause) {
         return new ApiException(HttpStatus.NOT_FOUND, message, cause);
     }
 
-    public static ApiException internalServer(String message, Throwable cause) {
+    public static ApiException internalServer(final String message, final Throwable cause) {
         return new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, message, cause);
     }
 
-    public ApiException(HttpStatus status, String message, Throwable cause) {
+    public ApiException(final HttpStatus status, final String message, final Throwable cause) {
         super(message, cause);
         this.status = status;
     }

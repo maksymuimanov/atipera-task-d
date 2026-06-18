@@ -7,15 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.client.RestTestClient;
-import org.springframework.util.StopWatch;
 import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 import org.wiremock.spring.InjectWireMock;
 
 import java.time.Duration;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -38,44 +35,35 @@ class RepoIntegrationTest {
 
     @Test
     void getReposByUsername_shouldReturnExistingRepos_whenUserExists() {
-        String username = "testOwner";
-        GitHubRepo nonForkRepo = createRepo("nonFork", username, false);
-        GitHubBranch nonForkRepoBranch1 = createBranch("nonFork1");
-        GitHubBranch nonForkRepoBranch2 = createBranch("nonFork2");
-        GitHubRepo forkRepo = createRepo("fork", username, true);
-        GitHubBranch forkRepoBranch = createBranch("fork");
+        final var nonForkRepo = createRepo("nonFork", false);
+        final var nonForkRepoBranch1 = createBranch("nonFork1");
+        final var nonForkRepoBranch2 = createBranch("nonFork2");
+        final var forkRepo = createRepo("fork", true);
+        final var forkRepoBranch = createBranch("fork");
 
-        StubUtils.stubRepos(wireMockServer, username, List.of(nonForkRepo, forkRepo));
-        StubUtils.stubBranches(wireMockServer, username, nonForkRepo, List.of(nonForkRepoBranch1, nonForkRepoBranch2));
-        StubUtils.stubBranches(wireMockServer, username, forkRepo, List.of(forkRepoBranch));
+        StubUtils.stubRepos(wireMockServer, List.of(nonForkRepo, forkRepo));
+        StubUtils.stubBranches(wireMockServer, nonForkRepo, List.of(nonForkRepoBranch1, nonForkRepoBranch2));
+        StubUtils.stubBranches(wireMockServer, forkRepo, List.of(forkRepoBranch));
 
-        StopWatch stopWatch = new StopWatch();
-        TimerUtils.callWithTimer(stopWatch, () ->
-                testClient.get()
-                        .uri("/api/v1/repos/{username}", username)
-                        .exchange())
+        TimerUtils.assertThatApiCallDurationBetween(this::callGetReposByUsername,
+                        Duration.ofSeconds(2), Duration.ofSeconds(3))
                 .expectStatus().isOk()
                 .expectBody()
                 .jsonPath("$[0].repositoryName").isEqualTo(nonForkRepo.name())
-                .jsonPath("$[0].ownerLogin").isEqualTo(username)
+                .jsonPath("$[0].ownerLogin").isEqualTo("testOwner")
                 .jsonPath("$[0].branches.size()").isEqualTo(2)
                 .jsonPath("$[0].branches[0].name").isEqualTo(nonForkRepoBranch1.name())
                 .jsonPath("$[0].branches[0].lastCommitSha").isEqualTo(nonForkRepoBranch1.commit().sha())
                 .jsonPath("$[0].branches[1].name").isEqualTo(nonForkRepoBranch2.name())
                 .jsonPath("$[0].branches[1].lastCommitSha").isEqualTo(nonForkRepoBranch2.commit().sha());
-        Duration apiCallDuration = TimerUtils.fetchDuration(stopWatch);
-        assertThat(apiCallDuration).isBetween(Duration.ofSeconds(2), Duration.ofSeconds(3));
         StubUtils.verifyStubRequestsCount(2);
     }
 
     @Test
     void getReposByUsername_shouldReturnNotFound_whenUserDoesNotExist() {
-        String username = "testOwner";
-        StubUtils.stubNotFoundRepos(wireMockServer, username);
+        StubUtils.stubNotFoundRepos(wireMockServer);
 
-        testClient.get()
-                .uri("/api/v1/repos/{username}", username)
-                .exchange()
+        callGetReposByUsername()
                 .expectStatus()
                 .isNotFound()
                 .expectBody()
@@ -84,11 +72,18 @@ class RepoIntegrationTest {
         StubUtils.verifyStubRequestsCount(1);
     }
 
-    private static GitHubRepo createRepo(String name, String username, boolean isFork) {
-        return new GitHubRepo(name, new GitHubOwner(username), isFork);
+    private RestTestClient.ResponseSpec callGetReposByUsername() {
+        return testClient.get()
+                .uri("/api/v1/repos/testOwner")
+                .exchange();
     }
 
-    private static GitHubBranch createBranch(String name) {
-        return new GitHubBranch(name, new GitHubCommit("testSha"));
+    private static GitHubRepo createRepo(final String name, final boolean isFork) {
+        return new GitHubRepo(name, new GitHubOwner("testOwner"), isFork);
+    }
+
+    private static GitHubBranch createBranch(final String name) {
+        final var gitHubCommit = new GitHubCommit("testSha");
+        return new GitHubBranch(name, gitHubCommit);
     }
 }

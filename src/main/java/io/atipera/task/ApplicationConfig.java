@@ -17,7 +17,7 @@ public class ApplicationConfig {
     static final String GITHUB_APPLICATION_JSON = "application/vnd.github.v3+json";
 
     @Bean
-    public RestClientHttpServiceGroupConfigurer groupConfigurer(@Value("${github.base-url}") String baseUrl) {
+    public RestClientHttpServiceGroupConfigurer groupConfigurer(@Value("${github.base-url}") final String baseUrl) {
         return groups ->
                 groups.filterByName(GITHUB_GROUP)
                         .forEachClient((_, builder) ->
