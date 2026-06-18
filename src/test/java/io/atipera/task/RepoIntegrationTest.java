@@ -60,6 +60,17 @@ class RepoIntegrationTest {
     }
 
     @Test
+    void getReposByUsername_shouldReturnEmptyList_whenUserHasNoRepos() {
+        StubUtils.stubRepos(wireMockServer, List.of());
+
+        callGetReposByUsername()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.size()").isEqualTo(0);
+        StubUtils.verifyStubRequestsCount(1);
+    }
+
+    @Test
     void getReposByUsername_shouldReturnNotFound_whenUserDoesNotExist() {
         StubUtils.stubNotFoundRepos(wireMockServer);
 
