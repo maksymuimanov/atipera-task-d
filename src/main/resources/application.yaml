@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: atipera-task
+  mvc:
+    apiversion:
+      use:
+        path-segment: 1
+  threads:
+    virtual:
+      enabled: true
+github:
+  base-url: https://api.github.com
