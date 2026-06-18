@@ -19,7 +19,7 @@ public class RepoController {
     @GetMapping("/{username}")
     public List<RepoResponse> getReposByUsername(@PathVariable String username) {
         log.info("Request received for repositories of user: {}", username);
-        List<RepoResponse> response = gitHubService.fetchReposByUsername(username);
+        var response = gitHubService.fetchReposByUsername(username);
         log.info("Returning {} repositories for user: {}", response.size(), username);
         return response;
     }

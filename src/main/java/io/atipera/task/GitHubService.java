@@ -23,9 +23,9 @@ public class GitHubService {
 
     public List<RepoResponse> fetchReposByUsername(String username) {
         log.info("Fetching repositories for user: {}", username);
-        List<GitHubRepo> gitHubRepos = fetchNonForkGitHubRepos(username);
-        try (StructuredTaskScope<Object, Void> scope = createTaskScope()) {
-            List<RepoResponse> repos = buildRepos(username, gitHubRepos, scope);
+        var gitHubRepos = fetchNonForkGitHubRepos(username);
+        try (var scope = createTaskScope()) {
+            var repos = buildRepos(username, gitHubRepos, scope);
             log.info("Successfully fetched and built {} repositories for user: {}", repos.size(), username);
             return repos;
         } catch (InterruptedException e) {
@@ -52,9 +52,9 @@ public class GitHubService {
             List<GitHubRepo> gitHubRepos,
             StructuredTaskScope<Object, Void> scope
     ) throws InterruptedException {
-        List<Subtask<RepoResponse>> tasks = scheduleRepos(username, gitHubRepos, scope);
+        var repoTasks = scheduleRepos(username, gitHubRepos, scope);
         scope.join();
-        return collectRepos(tasks);
+        return collectRepos(repoTasks);
     }
 
     private List<Subtask<RepoResponse>> scheduleRepos(
@@ -68,7 +68,7 @@ public class GitHubService {
     }
 
     private RepoResponse buildRepo(String username, GitHubRepo gitHubRepo) {
-        List<GitHubBranch> githubBranches = gitHubHttpService.getBranches(username, gitHubRepo.name());
+        var githubBranches = gitHubHttpService.getBranches(username, gitHubRepo.name());
         return gitHubMapper.toRepoResponse(gitHubRepo, githubBranches);
     }
 

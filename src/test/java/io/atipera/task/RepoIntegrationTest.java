@@ -3,11 +3,11 @@ package io.atipera.task;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.util.StopWatch;
-import org.springframework.web.context.WebApplicationContext;
 import org.wiremock.spring.ConfigureWireMock;
 import org.wiremock.spring.EnableWireMock;
 import org.wiremock.spring.InjectWireMock;
@@ -17,6 +17,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@AutoConfigureRestTestClient
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EnableWireMock(@ConfigureWireMock(
         name = RepoIntegrationTest.GITHUB,
@@ -27,13 +28,11 @@ class RepoIntegrationTest {
     static final String GITHUB_BASE_URL_PROPERTY = "github.base-url";
     @InjectWireMock(GITHUB)
     private WireMockServer wireMockServer;
+    @Autowired
     private RestTestClient testClient;
-    @LocalServerPort
-    private int port;
 
     @BeforeEach
-    void setUp(WebApplicationContext webApplicationContext) {
-        testClient = RestTestClient.bindToApplicationContext(webApplicationContext).build();
+    void setUp() {
         this.wireMockServer.resetRequests();
     }
 

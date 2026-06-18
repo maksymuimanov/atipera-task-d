@@ -1,31 +1,31 @@
 # GitHub Repository Proxy API
 
-Ta aplikacja służy jako proxy do API GitHub, umożliwiając pobieranie publicznych repozytoriów użytkownika (wykluczając forki) wraz z informacjami o gałęziach (branches) i ich ostatnich commitach.
+This application serves as a proxy to the GitHub API, allowing the retrieval of a user's public repositories (excluding forks) along with information about branches and their last commits.
 
-## Technologie
-- **Java 26** (wykorzystuje funkcje Preview, w tym Structured Concurrency)
+## Technologies
+- **Java 26** (utilizes Preview features, including Structured Concurrency)
 - **Spring Boot 4.1.0**
 - **Spring RestClient**
-- **Wiremock** (do testów integracyjnych)
+- **Wiremock** (for integration tests)
 - **Gradle (Kotlin DSL)**
 
-## Architektura
-Aplikacja została zaprojektowana w modelu Controller-Service-Client (zgodnie z wymaganiami zadania).
-Wszystkie klasy znajdują się w pakiecie `io.atipera.task`.
+## Architecture
+The application is designed using the Controller-Service-Client model (as per task requirements).
+All classes are located in the `io.atipera.task` package.
 
-### Kluczowe cechy:
-- Wykorzystanie `StructuredTaskScope` (Java Structured Concurrency) do równoległego pobierania danych o gałęziach dla wielu repozytoriów, co znacząco poprawia wydajność.
-- Obsługa błędów zgodna ze specyfikacją (404 dla nieistniejącego użytkownika).
-- Filtrowanie repozytoriów będących forkami.
+### Key Features:
+- Use of `StructuredTaskScope` (Java Structured Concurrency) for parallel retrieval of branch data for multiple repositories, significantly improving performance.
+- Error handling compliant with the specification (404 for non-existent user).
+- Filtering of repositories that are forks.
 
-## Endpointy
+## Endpoints
 
-### Pobieranie repozytoriów użytkownika
+### Fetch user repositories
 `GET /api/v1/repos/{username}`
 
-**Nagłówek:** `Accept: application/json`
+**Header:** `Accept: application/json`
 
-**Przykładowa odpowiedź (200 OK):**
+**Example response (200 OK):**
 ```json
 [
   {
@@ -41,7 +41,7 @@ Wszystkie klasy znajdują się w pakiecie `io.atipera.task`.
 ]
 ```
 
-**Odpowiedź dla nieistniejącego użytkownika (404 Not Found):**
+**Response for non-existent user (404 Not Found):**
 ```json
 {
   "status": 404,
@@ -49,21 +49,21 @@ Wszystkie klasy znajdują się w pakiecie `io.atipera.task`.
 }
 ```
 
-## Uruchamianie
-Aplikacja wymaga Java 26 z włączonymi funkcjami preview.
+## Running
+The application requires Java 26 with preview features enabled.
 
-### Budowanie i testy
+### Building and tests
 ```bash
 ./gradlew build
 ```
 
-### Uruchomienie aplikacji
-Za pomocą skryptu:
+### Running the application
+Using the script:
 ```bash
 ./start.sh
 ```
 
-Za pomocą Gradle:
+Using Gradle:
 ```bash
 ./gradlew bootRun
 ```

@@ -25,6 +25,7 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok")
     annotationProcessor(libs.mapstruct.processor)
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-restclient-test")
     testImplementation(libs.wiremock.spring.boot)
     testCompileOnly("org.projectlombok:lombok")
