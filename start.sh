@@ -2,7 +2,7 @@
 
 if ! command -v java &> /dev/null
 then
-    echo "Java could not be found. Please install Java 26."
+    echo "Java could not be found. Please install Java."
     exit 1
 fi
 

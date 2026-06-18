@@ -3,7 +3,7 @@
 This application serves as a proxy to the GitHub API, allowing the retrieval of a user's public repositories (excluding forks) along with information about branches and their last commits.
 
 ## Technologies
-- **Java 26** (utilizes Preview features, including Structured Concurrency)
+- **Java 25** (utilizes Preview features, including Structured Concurrency)
 - **Spring Boot 4.1.0**
 - **Spring RestClient**
 - **Wiremock** (for integration tests)
@@ -50,7 +50,7 @@ All classes are located in the `io.atipera.task` package.
 ```
 
 ## Running
-The application requires Java 26 with preview features enabled.
+The application requires Java 25 with preview features enabled.
 
 ### Building and tests
 ```bash
